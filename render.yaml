@@ -1,0 +1,44 @@
+services:
+  # Backend API Service
+  - type: web
+    name: sahyog-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGODB_URI
+        sync: false   # Set this manually in Render dashboard
+      - key: JWT_SECRET
+        sync: false   # Set this manually in Render dashboard
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: GROK_API_KEY
+        sync: false   # Set this manually in Render dashboard
+      - key: GROK_API_URL
+        value: https://api.groq.com/openai/v1
+      - key: GEMINI_API_KEY
+        sync: false   # Set this manually in Render dashboard
+      - key: MAX_FILE_SIZE
+        value: 5242880
+      - key: FRONTEND_URL
+        sync: false   # Set to your frontend URL after deploying frontend
+
+  # Frontend Static Site
+  - type: web
+    name: sahyog-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false   # Set to your backend Render URL
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
